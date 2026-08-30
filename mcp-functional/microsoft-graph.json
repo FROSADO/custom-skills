@@ -1,0 +1,25 @@
+{
+  "name": "microsoft-graph-users",
+  "description": "Microsoft Graph API MCP - Access to user information and permissions",
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "auth": {
+    "type": "bearer",
+    "description": "Requires OAuth2 bearer token with User.Read scope"
+  },
+  "headers": {
+    "Accept": "application/json",
+    "User-Agent": "onecloudriver-agent"
+  },
+  "endpoints": {
+    "me": {
+      "url": "/me",
+      "method": "GET",
+      "description": "Get current authenticated user profile and access details"
+    },
+    "users": {
+      "url": "/users",
+      "method": "GET",
+      "description": "List users in the organization directory"
+    }
+  }
+}

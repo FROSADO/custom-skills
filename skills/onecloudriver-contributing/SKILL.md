@@ -191,6 +191,28 @@ gosec -quiet -severity=high ./...
 - [ ] ¿PR con `Closes #N` en el body?
 - [ ] ¿CI verde (los 5 checks)?
 
+## 🚀 Release: snapshot de rendimiento (obligatorio)
+
+Al publicar una release (`make release` → `scripts/release.sh`), **genera el
+snapshot versionado de rendimiento de la nueva versión** y compáralo con la
+anterior antes de taggear:
+
+```bash
+make perf-snapshot
+# genera bench/perf/coverage-<v>.out y bench/perf/benchmark-<v>.txt (HEAD,
+# y del tag previo si existe su worktree en /tmp/ocr-v<tag>)
+```
+
+- Se commitean en la release (formato y comparación en `bench/perf/README.md`).
+- Compara los benchmarks solapados (p. ej. `SerializeAll`/`SerializeDirty`) y
+  los de evicción #66 (`TTLSweep*_50k`, `SizeEviction_50k`) contra el snapshot
+  de la versión anterior.
+- Si un benchmark clave **degrada >10 %** vs la versión anterior, la release
+  debe justificarlo explícitamente.
+- Cobertura: el % de statements total se obtiene con
+  `go tool cover -func=bench/perf/coverage-<v>.out | tail -1` (ver skill
+  `onecloudriver-coverage`).
+
 ## 🔗 Referencias
 
 - `CONTRIBUTING.md` (raíz): workflow completo, tablero, release, licencia GPLv3.

@@ -1,0 +1,25 @@
+{
+  "name": "microsoft-learn",
+  "description": "Microsoft Learn MCP - Access to Microsoft Learn training and documentation",
+  "baseUrl": "https://learn.microsoft.com",
+  "auth": {
+    "type": "none",
+    "description": "Microsoft Learn documentation is publicly accessible"
+  },
+  "headers": {
+    "Accept": "text/html",
+    "User-Agent": "onecloudriver-agent"
+  },
+  "endpoints": {
+    "azure-fundamentals": {
+      "url": "/es-es/training/paths/azure-fundamentals",
+      "method": "GET",
+      "description": "Azure Fundamentals learning path"
+    },
+    "search": {
+      "url": "/es-es/search/?query=azure",
+      "method": "GET",
+      "description": "Search Microsoft Learn for a query"
+    }
+  }
+}
