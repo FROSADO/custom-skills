@@ -245,6 +245,43 @@ y ext4 real).
 - Los checks de la cadena `&&` fallan silenciosamente si el paso anterior no
   llegó a ejecutarse → separar pasos críticos y verificar con `which`.
 
+## 🧪 Suite de integración FUSE en la imagen del CI (no empaquetado)
+
+Para correr la suite de integración FUSE (`make test-integration-short`,
+`internal/fs` con `-tags integration`) en un contenedor **aislado** (sus
+mounts FUSE viven en el namespace del contenedor, no ensucian el host) se usa
+la imagen del propio repo `ghcr.io/frosado/onecloudriver-ci:latest-ci`
+(aplicado el 2026-09-06, validación del canal de control #147):
+
+```bash
+docker run --rm --privileged \
+  -v "$PWD":/workspace \
+  -v "$HOME/go/pkg/mod":/go/pkg/mod:ro \
+  -w /workspace \
+  -e GOCACHE=/tmp/gocache -e GOPATH=/go \
+  ghcr.io/frosado/onecloudriver-ci:latest-ci \
+  bash -c 'export PATH=/usr/local/go/bin:/go/bin:$PATH; \
+    git config --global --add safe.directory "*"; \
+    go build ./... && make test-integration-short'
+```
+
+Pitfalls reales encontrados:
+- **`go` no está en el PATH de la imagen** (el binario está en
+  `/usr/local/go/bin`, pero ese dir no está en `PATH`). Exportar el PATH
+  dentro del comando.
+- **Usar `bash -c`, NO `bash -lc`**: el `-l` (login) relee los perfiles y
+  resetea el PATH que acabes de pasar con `-e PATH=...` → `go: command not
+  found` aunque exista.
+- **`git dubious ownership`** al compilar sobre el repo montado (owner del
+  host ≠ root del contenedor): `git config --global --add safe.directory "*"`.
+- El warning `writing stat cache: ... read-only file system` por montar
+  `/go/pkg/mod` como `:ro` es **inofensivo** (usa el cache local igualmente).
+- La imagen deja un `covprofile` con **owner root** en el repo montado (lo
+  crea el target de integración) → borrarlo después:
+  `rm -f covprofile` (el dir es del host, así que `rm` funciona igual).
+- La `go version` de la imagen puede ser más nueva que la de `go.mod`
+  (p. ej. 1.26.8 vs 1.26.7): correcto, `go.mod` fija un mínimo.
+
 ## 🔁 Frecuencia / actualización
 
 - El skill es una fotografía del flujo: si el entorno cambia (daemon docker
